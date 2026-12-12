@@ -21,6 +21,7 @@ void resetDefaults() {
 }
 
 bool isConsistent(const Settings& s, String& why) {
+    // Les seuils doivent rester ordonnes pour que l'hysteresis fonctionne
     if (!(s.coolOffC < s.coolOnC)) {
         why = "il faut seuil OFF < seuil ON";
         return false;

@@ -8,5 +8,6 @@ namespace Alarm {
 
     void update(const ControllerStatus& st);
 
+    // Bip court non bloquant (retour du clavier)
     void beep(uint16_t durationMs);
 }

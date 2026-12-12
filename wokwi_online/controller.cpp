@@ -10,8 +10,8 @@ namespace {
     uint32_t doorOpenedAt    = 0;
     uint32_t lightOnSince    = 0;
     bool     lightWasOn      = false;
-    uint8_t  pulseCauses     = CAUSE_NONE;
-    uint8_t  prevActive      = CAUSE_NONE;
+    uint8_t  pulseCauses     = CAUSE_NONE;  // causes ponctuelles (3 codes faux)
+    uint8_t  prevActive      = CAUSE_NONE;  // pour detecter les nouvelles causes
 
     void logTransition(SystemState from, SystemState to) {
         Serial.printf("[ETAT] %s -> %s\n", Controller::stateName(from),
@@ -39,6 +39,7 @@ void update(const SensorData& in, bool ackRequest) {
     const uint32_t  now = millis();
 
     if (in.storageValid) {
+        // Regulation avec hysteresis : ON >= coolOnC, OFF <= coolOffC
         if (!st.coolingOn && in.storageTempC >= cfg.coolOnC) {
             st.coolingOn = true;
             Serial.printf("[FROID] Compresseur ON  (T=%.1f >= %.1f)\n", in.storageTempC, cfg.coolOnC);
@@ -46,16 +47,18 @@ void update(const SensorData& in, bool ackRequest) {
             st.coolingOn = false;
             Serial.printf("[FROID] Compresseur OFF (T=%.1f <= %.1f)\n", in.storageTempC, cfg.coolOffC);
         }
-    } else if (in.storageReady && !st.coolingOn) {
+    } else if (in.storageReady && !st.coolingOn) {  // sonde HS : froid force par securite
         st.coolingOn = true;
         Serial.println(F("[FROID] Compresseur ON  (securite : capteur indisponible)"));
     }
 
     if (in.storageValid) {
+        // Temperature critique avec hysteresis de fin d'alarme
         if (!tempHigh && in.storageTempC > cfg.alarmTempC) tempHigh = true;
         else if (tempHigh && in.storageTempC < cfg.alarmTempC - cfg.alarmHystC) tempHigh = false;
     }
 
+    // Ouverture : autorisee seulement si un code valide vient d'etre saisi
     if (in.doorOpen && !prevDoorOpen) {
         doorOpenedAt      = now;
         st.doorAuthorized = Access::isAuthorized();
@@ -68,6 +71,7 @@ void update(const SensorData& in, bool ackRequest) {
     prevDoorOpen       = in.doorOpen;
     st.doorOpenSeconds = in.doorOpen ? (now - doorOpenedAt) / 1000UL : 0;
 
+    // Avertissement : lumiere allumee trop longtemps porte fermee
     bool lightOn = in.lux >= cfg.lightLux;
     if (lightOn && !lightWasOn) lightOnSince = now;
     lightWasOn = lightOn;
@@ -87,6 +91,7 @@ void update(const SensorData& in, bool ackRequest) {
     if (in.doorOpen && !st.doorAuthorized)                 active |= CAUSE_INTRUSION;
     if (in.storageReady && !in.storageValid)               active |= CAUSE_SENSOR;
 
+    // Seules les causes nouvelles relancent l'alarme (et le buzzer)
     uint8_t newCauses = (active & ~prevActive) | pulseCauses;
     pulseCauses       = CAUSE_NONE;
     prevActive        = active;
@@ -99,6 +104,7 @@ void update(const SensorData& in, bool ackRequest) {
         logCauses("[ALARME] Declenchement :", newCauses);
     }
 
+    // ACK : efface l'alarme si plus aucune cause, sinon coupe seulement le buzzer
     if (ackRequest && st.alarmLatched) {
         if (active == CAUSE_NONE) {
             st.alarmLatched  = false;
@@ -112,6 +118,7 @@ void update(const SensorData& in, bool ackRequest) {
         }
     }
 
+    // Priorite des etats : ALARM > DOOR_OPEN > COOLING > NORMAL
     SystemState next;
     if (st.alarmLatched)    next = SystemState::ALARM;
     else if (in.doorOpen)   next = SystemState::DOOR_OPEN;

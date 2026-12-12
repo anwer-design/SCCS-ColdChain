@@ -15,7 +15,7 @@ namespace {
 
     uint32_t lastDsRequest = 0;
     uint8_t  dsFailCount   = 0;
-    constexpr uint8_t DS_MAX_FAILS = 3;
+    constexpr uint8_t DS_MAX_FAILS = 3;  // sonde declaree HS apres 3 lectures ratees
     uint32_t lastDhtRead   = 0;
     uint32_t lastLdrRead   = 0;
 
@@ -27,11 +27,12 @@ namespace {
     };
     Debounced door{PIN_DOOR, false, false, 0};
 
-    constexpr uint32_t ACK_LOCKOUT_MS = 200;
+    constexpr uint32_t ACK_LOCKOUT_MS = 200;  // anti-rebond : un seul front pris par 200 ms
     bool     ackLastRaw  = false;
     uint32_t ackLastEdge = 0;
     bool     ackEdge     = false;
 
+    // Etat retenu seulement s'il est stable pendant DEBOUNCE_MS
     bool updateDebounced(Debounced& in, uint32_t now) {
         bool raw = (digitalRead(in.pin) == LOW);
         if (raw != in.lastRaw) {
@@ -45,6 +46,7 @@ namespace {
         return false;
     }
 
+    // Conversion tension LDR -> lux (modele du capteur Wokwi)
     float adcToLux(int raw) {
         constexpr float GAMMA = 0.7f;
         constexpr float RL10  = 50.0f;
@@ -64,7 +66,7 @@ void begin() {
 
     ds18b20.begin();
     ds18b20.setResolution(12);
-    ds18b20.setWaitForConversion(false);
+    ds18b20.setWaitForConversion(false);  // lecture asynchrone : on ne bloque pas 750 ms
     ds18b20.requestTemperatures();
     lastDsRequest = millis();
 
@@ -78,8 +80,10 @@ void update() {
     const uint32_t now = millis();
 
     if (now - lastDsRequest >= PERIOD_DS18B20_MS) {
+        // Lit la conversion lancee au tour precedent
         float t = ds18b20.getTempCByIndex(0);
 
+        // -127 = debranche, 85 = valeur de mise sous tension
         bool ok = (t != DEVICE_DISCONNECTED_C) && t != 85.0f &&
                   t > -55.0f && t < 125.0f;
         if (ok) {
@@ -87,10 +91,11 @@ void update() {
             data_.storageReady = true;
             data_.storageValid = true;
             data_.storageTempC = t;
-        } else if (++dsFailCount >= DS_MAX_FAILS) {
+        } else if (++dsFailCount >= DS_MAX_FAILS) {  // un echec isole garde la derniere valeur valide
             data_.storageReady = true;
             data_.storageValid = false;
         }
+        // Lance la conversion suivante
         ds18b20.requestTemperatures();
         lastDsRequest = now;
     }
@@ -114,6 +119,7 @@ void update() {
     updateDebounced(door, now);
     data_.doorOpen = !door.stable;
 
+    // Detection du front d'appui (le bouton est actif a LOW)
     bool ackRaw = (digitalRead(PIN_ACK_BTN) == LOW);
     if (ackRaw && !ackLastRaw && now - ackLastEdge >= ACK_LOCKOUT_MS) {
         ackEdge     = true;
