@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "author": "SCCS - 2GII",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd",
+      "top": -260,
+      "left": 120,
+      "attrs": {
+        "pins": "i2c"
+      }
+    },
+    {
+      "type": "wokwi-ds18b20",
+      "id": "ds18b20",
+      "top": 170,
+      "left": 210,
+      "attrs": {
+        "temperature": "4"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_pullup",
+      "top": 160,
+      "left": 270,
+      "rotate": 90,
+      "attrs": {
+        "value": "4700"
+      }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht22",
+      "top": 150,
+      "left": 320,
+      "attrs": {
+        "temperature": "22",
+        "humidity": "45"
+      }
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr",
+      "top": -30,
+      "left": -260,
+      "attrs": {
+        "lux": "5"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "door",
+      "top": 90,
+      "left": -110,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "ack",
+      "top": 150,
+      "left": -150,
+      "attrs": {
+        "color": "yellow",
+        "key": "a"
+      }
+    },
+    {
+      "type": "wokwi-membrane-keypad",
+      "id": "keypad",
+      "top": 230,
+      "left": -330,
+      "attrs": {
+        "columns": "3"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay",
+      "top": -80,
+      "left": 330,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_green",
+      "top": 20,
+      "left": 200,
+      "attrs": {
+        "color": "green",
+        "label": "NORMAL"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_blue",
+      "top": 20,
+      "left": 240,
+      "attrs": {
+        "color": "blue",
+        "label": "FROID"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_red",
+      "top": 20,
+      "left": 280,
+      "attrs": {
+        "color": "red",
+        "label": "ALARME"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_green",
+      "top": 90,
+      "left": 195,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_blue",
+      "top": 90,
+      "left": 235,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_red",
+      "top": 90,
+      "left": 275,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 10,
+      "left": 330,
+      "attrs": {
+        "volume": "0.2"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "lcd:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "lcd:VCC",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "lcd:SDA",
+      "esp:21",
+      "blue",
+      []
+    ],
+    [
+      "lcd:SCL",
+      "esp:22",
+      "purple",
+      []
+    ],
+    [
+      "ds18b20:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ds18b20:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ds18b20:DQ",
+      "esp:4",
+      "orange",
+      []
+    ],
+    [
+      "r_pullup:1",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "r_pullup:2",
+      "ds18b20:DQ",
+      "orange",
+      []
+    ],
+    [
+      "dht22:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "dht22:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "dht22:SDA",
+      "esp:15",
+      "green",
+      []
+    ],
+    [
+      "ldr:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ldr:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ldr:AO",
+      "esp:34",
+      "gold",
+      []
+    ],
+    [
+      "door:2",
+      "esp:27",
+      "cyan",
+      []
+    ],
+    [
+      "door:1",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ack:1.l",
+      "esp:26",
+      "yellow",
+      []
+    ],
+    [
+      "ack:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "keypad:R1",
+      "esp:13",
+      "gray",
+      []
+    ],
+    [
+      "keypad:R2",
+      "esp:14",
+      "gray",
+      []
+    ],
+    [
+      "keypad:R3",
+      "esp:25",
+      "gray",
+      []
+    ],
+    [
+      "keypad:R4",
+      "esp:33",
+      "gray",
+      []
+    ],
+    [
+      "keypad:C1",
+      "esp:32",
+      "white",
+      []
+    ],
+    [
+      "keypad:C2",
+      "esp:16",
+      "white",
+      []
+    ],
+    [
+      "keypad:C3",
+      "esp:17",
+      "white",
+      []
+    ],
+    [
+      "relay:VCC",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "relay:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "relay:IN",
+      "esp:23",
+      "blue",
+      []
+    ],
+    [
+      "esp:5",
+      "r_green:1",
+      "green",
+      []
+    ],
+    [
+      "r_green:2",
+      "led_green:A",
+      "green",
+      []
+    ],
+    [
+      "led_green:C",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "esp:2",
+      "r_blue:1",
+      "blue",
+      []
+    ],
+    [
+      "r_blue:2",
+      "led_blue:A",
+      "blue",
+      []
+    ],
+    [
+      "led_blue:C",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "esp:18",
+      "r_red:1",
+      "red",
+      []
+    ],
+    [
+      "r_red:2",
+      "led_red:A",
+      "red",
+      []
+    ],
+    [
+      "led_red:C",
+      "esp:GND.3",
+      "black",
+      []
+    ],
+    [
+      "buzzer:2",
+      "esp:19",
+      "magenta",
+      []
+    ],
+    [
+      "buzzer:1",
+      "esp:GND.3",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
