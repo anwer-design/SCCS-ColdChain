@@ -4,8 +4,8 @@
 
 struct SensorData {
     float storageTempC   = NAN;
-    bool  storageReady   = false;
-    bool  storageValid   = false;
+    bool  storageReady   = false;  // une premiere mesure (ou 3 echecs) a eu lieu
+    bool  storageValid   = false;  // derniere mesure DS18B20 exploitable
     float ambientTempC   = NAN;
     float ambientHum     = NAN;
     bool  ambientValid   = false;
@@ -20,5 +20,6 @@ namespace Sensors {
 
     const SensorData& data();
 
+    // Vrai une seule fois par appui sur le bouton ACK
     bool consumeAckPress();
 }

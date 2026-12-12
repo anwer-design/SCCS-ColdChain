@@ -11,7 +11,7 @@ struct Settings {
     uint32_t accessWindowS;
     float    lightLux;
     uint32_t lightTimeoutS;
-    char     accessCode[9];
+    char     accessCode[9];  // 4 a 8 chiffres + fin de chaine
 };
 
 namespace Config {
@@ -19,5 +19,6 @@ namespace Config {
 
     void resetDefaults();
 
+    // Verifie OFF < ON < alarme et les bornes ; why = raison du refus
     bool isConsistent(const Settings& s, String& why);
 }

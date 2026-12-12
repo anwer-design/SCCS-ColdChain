@@ -5,6 +5,7 @@
 
 enum class SystemState : uint8_t { NORMAL, COOLING, DOOR_OPEN, ALARM };
 
+// Causes d'alarme codees en bits (plusieurs peuvent etre actives)
 enum AlarmCause : uint8_t {
     CAUSE_NONE         = 0,
     CAUSE_TEMP_HIGH    = 1 << 0,
@@ -17,9 +18,9 @@ enum AlarmCause : uint8_t {
 struct ControllerStatus {
     SystemState state        = SystemState::NORMAL;
     bool     coolingOn       = false;
-    uint8_t  activeCauses    = CAUSE_NONE;
-    uint8_t  latchedCauses   = CAUSE_NONE;
-    bool     alarmLatched    = false;
+    uint8_t  activeCauses    = CAUSE_NONE;  // causes presentes maintenant
+    uint8_t  latchedCauses   = CAUSE_NONE;  // causes memorisees jusqu'a l'acquittement
+    bool     alarmLatched    = false;  // alarme memorisee (reste jusqu'a ACK)
     bool     buzzerMuted     = false;
     bool     doorAuthorized  = false;
     uint32_t doorOpenSeconds = 0;
