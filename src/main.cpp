@@ -25,11 +25,13 @@ void setup() {
     Console::begin();
 }
 
+// Boucle cooperative : chaque module travaille un peu puis rend la main (aucun delay)
 void loop() {
     Sensors::update();
     Access::update();
     Console::update();
 
+    // Acquittement par le bouton ou par la commande serie "ack"
     bool ack = Sensors::consumeAckPress() | Console::consumeAckRequest();
     Controller::update(Sensors::data(), ack);
 
@@ -37,6 +39,7 @@ void loop() {
     Alarm::update(st);
     Display::update(Sensors::data(), st);
 
+    // Journal [MESURE] periodique sur le moniteur serie
     if (millis() - lastLog >= PERIOD_LOG_MS) {
         lastLog = millis();
         Console::printStatus();

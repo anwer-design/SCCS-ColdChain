@@ -37,6 +37,7 @@ namespace {
     }
 
     void handleSet(const char* key, const char* val) {
+        // On modifie une copie, appliquee seulement si elle reste coherente
         Settings candidate = Config::get();
         float v = atof(val);
 
@@ -73,6 +74,7 @@ namespace {
     }
 
     void execute(char* cmd) {
+        // Decoupe "set door 10" en mots
         char* a = strtok(cmd, " \t");
         char* b = strtok(nullptr, " \t");
         char* c = strtok(nullptr, " \t");
@@ -103,6 +105,7 @@ void begin() {
 }
 
 void update() {
+    // Accumule les caracteres et execute la commande a chaque fin de ligne
     while (Serial.available()) {
         char ch = (char)Serial.read();
         if (ch == '\r') continue;

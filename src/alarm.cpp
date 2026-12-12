@@ -12,12 +12,13 @@ namespace {
     uint32_t beepUntil = 0;
 
     void setBuzzer(bool on, uint16_t freq) {
-        if (on == buzzerOn) return;
+        if (on == buzzerOn) return;  // evite de relancer tone() a chaque tour
         buzzerOn = on;
         if (on) tone(PIN_BUZZER, freq);
         else    noTone(PIN_BUZZER);
     }
 
+    // Clignotement calcule a partir de millis(), sans attente
     bool blink(uint32_t now, uint32_t period) { return (now / period) % 2 == 0; }
 }
 
@@ -49,6 +50,7 @@ void update(const ControllerStatus& st) {
     else if (st.state == SystemState::DOOR_OPEN) green = blink(now, SLOW_BLINK_MS);
     digitalWrite(PIN_LED_GREEN, green ? HIGH : LOW);
 
+    // Rouge : rapide = alarme, fixe = buzzer coupe, lent = attente d'ACK
     bool red = false;
     if (st.alarmLatched) {
         if (st.activeCauses == CAUSE_NONE) red = blink(now, SLOW_BLINK_MS);
@@ -57,11 +59,12 @@ void update(const ControllerStatus& st) {
     }
     digitalWrite(PIN_LED_RED, red ? HIGH : LOW);
 
+    // Sirene tant que l'alarme n'est pas acquittee et qu'une cause persiste
     bool siren = st.alarmLatched && !st.buzzerMuted &&
                  (st.activeCauses != CAUSE_NONE || (st.latchedCauses & CAUSE_BAD_CODE));
     if (siren) {
         setBuzzer(blink(now, SIREN_PERIOD_MS), BUZZER_FREQ_HZ);
-    } else if ((int32_t)(beepUntil - now) > 0) {
+    } else if ((int32_t)(beepUntil - now) > 0) {  // comparaison signee : sure meme si millis() deborde
         setBuzzer(true, BEEP_FREQ_HZ);
     } else {
         setBuzzer(false, 0);

@@ -21,7 +21,7 @@ namespace {
 
     constexpr uint8_t  MAX_DIGITS       = 8;
     constexpr uint8_t  MAX_FAILS        = 3;
-    constexpr uint32_t ENTRY_TIMEOUT_MS = 10000;
+    constexpr uint32_t ENTRY_TIMEOUT_MS = 10000;  // saisie effacee apres 10 s d'inactivite
 
     char     entry[MAX_DIGITS + 1] = {0};
     uint8_t  entryLen      = 0;
@@ -44,6 +44,7 @@ namespace {
         feedbackAt = millis();
     }
 
+    // Appele sur '#' : compare la saisie au code configure
     void validate() {
         if (entryLen > 0 && strcmp(entry, Config::get().accessCode) == 0) {
             authorized   = true;
@@ -57,6 +58,7 @@ namespace {
             Alarm::beep(400);
             Serial.printf("[ACCES] Code incorrect (%u/%u)\n", failCount, MAX_FAILS);
             if (failCount >= MAX_FAILS) {
+                // 3 echecs : evenement transmis au controleur (alarme)
                 failCount    = 0;
                 lockoutEvent = true;
                 setFeedback(Access::Feedback::LOCKOUT);
@@ -77,6 +79,7 @@ void begin() {
 void update() {
     const uint32_t now = millis();
 
+    // La fenetre d'ouverture expire apres accessWindowS
     if (authorized && now - authorizedAt >= Config::get().accessWindowS * 1000UL) {
         authorized = false;
         Serial.println(F("[ACCES] Fenetre d'autorisation expiree"));
@@ -94,7 +97,7 @@ void update() {
             entry[entryLen]   = '\0';
             Alarm::beep(30);
         }
-    } else if (key == '*') {
+    } else if (key == '*') {  // '*' efface, '#' valide
         clearEntry();
         Alarm::beep(30);
     } else if (key == '#') {

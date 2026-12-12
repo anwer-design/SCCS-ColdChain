@@ -9,13 +9,14 @@
 namespace {
     LiquidCrystal_I2C lcd(LCD_I2C_ADDR, 16, 2);
 
-    char shown[2][17] = {{0}, {0}};
+    char shown[2][17] = {{0}, {0}};  // contenu actuel du LCD
     uint32_t lastRefresh = 0;
     uint32_t pageStart   = 0;
     uint8_t  page        = 0;
     uint8_t  causeIndex  = 0;
     constexpr uint32_t FEEDBACK_MS = 2000;
 
+    // N'ecrit sur le LCD que si la ligne a change (evite le scintillement)
     void writeLine(uint8_t row, const char* text) {
         char buf[17];
         snprintf(buf, sizeof(buf), "%-16s", text);
@@ -35,6 +36,7 @@ namespace {
         return "?";
     }
 
+    // Texte de la n-ieme cause active (les causes defilent si plusieurs)
     bool causeText(uint8_t mask, uint8_t n, char* out, size_t len) {
         static const struct { uint8_t bit; const char* txt; } TABLE[] = {
             {CAUSE_TEMP_HIGH,    "TEMP > %.1fC"},
@@ -77,12 +79,14 @@ void update(const SensorData& in, const ControllerStatus& st) {
     if (now - lastRefresh < PERIOD_DISPLAY_MS) return;
     lastRefresh = now;
 
+    // Changement de page toutes les 3 s
     if (now - pageStart >= PERIOD_PAGE_MS) {
         pageStart = now;
         page++;
         causeIndex++;
     }
 
+    // Ligne 1 : temperature du stock et etat
     char l1[17];
     if (in.storageValid)
         snprintf(l1, sizeof(l1), "T:%5.1fC %s", in.storageTempC, shortState(st.state));
@@ -95,6 +99,7 @@ void update(const SensorData& in, const ControllerStatus& st) {
     Access::Feedback fb = Access::lastFeedback(fbAt);
     uint8_t typed = Access::entryLength();
 
+    // Ligne 2 : message le plus prioritaire, sinon pages tournantes
     if (typed > 0) {
         char stars[9] = {0};
         memset(stars, '*', typed);
